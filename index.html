@@ -239,9 +239,9 @@
   </div>
 
   <p class="hint">
-    칸을 클릭해서 이미지를 첨부하세요.<br>
-    제목, 유저명, 주제는 직접 눌러 수정할 수 있습니다.<br>
-    저장 버튼을 누르면 png 이미지가 저장됩니다.<br>
+    칸을 클릭해서 이미지를 첨부하세요. 정사각형이 아닌 이미지를 삽입하면 가은데를 기준으로 잘립니다.<br>
+    유저명, 주제 등은 직접 눌러 수정할 수 있습니다.<br>
+    저장 버튼을 누르면 통합본 png 이미지가 저장됩니다.<br>
     해당 사이트의 데이터는 서버에 저장되지 않습니다.
   </p>
 
@@ -374,17 +374,16 @@
     reader.onload = (ev) => {
       const tmp = new Image();
       tmp.onload = () => {
-        const max = 700;
-        let {width, height} = tmp;
-        if (width > max || height > max){
-          const r = Math.min(max/width, max/height);
-          width = Math.round(width*r);
-          height = Math.round(height*r);
-        }
+        // 미리보기처럼 가운데를 기준으로 정사각형으로 잘라 저장 (왜곡 방지)
+        const side = Math.min(tmp.width, tmp.height);
+        const sx = (tmp.width - side) / 2;
+        const sy = (tmp.height - side) / 2;
+        const out = Math.min(side, 600); // 출력 해상도 상한
         const canvas = document.createElement('canvas');
-        canvas.width = width; canvas.height = height;
-        canvas.getContext('2d').drawImage(tmp, 0, 0, width, height);
-        state.images[pendingKey] = canvas.toDataURL('image/jpeg', 0.9);
+        canvas.width = out;
+        canvas.height = out;
+        canvas.getContext('2d').drawImage(tmp, sx, sy, side, side, 0, 0, out, out);
+        state.images[pendingKey] = canvas.toDataURL('image/jpeg', 0.92);
         pendingKey = null;
         render();
       };
