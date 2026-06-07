@@ -51,7 +51,7 @@
     border-radius:8px;
     outline:none;
     border-bottom:4px solid var(--accent);
-    margin-bottom:18px;
+    margin-bottom:10px;
   }
   .brand:focus{background:#fafafa;}
   .brand:empty::before{content:attr(data-ph);color:var(--ink-soft);opacity:.5;}
@@ -111,7 +111,7 @@
     font-size:30px;
     text-align:center;
     color:var(--ink);
-    margin-bottom:24px;
+    margin-bottom:14px;
     padding:6px 10px;
     min-width:200px;
     border-radius:6px;
@@ -384,7 +384,10 @@
         const canvas = document.createElement('canvas');
         canvas.width = out;
         canvas.height = out;
-        canvas.getContext('2d').drawImage(tmp, sx, sy, side, side, 0, 0, out, out);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';           // 투명 영역을 흰색으로 채움
+        ctx.fillRect(0, 0, out, out);
+        ctx.drawImage(tmp, sx, sy, side, side, 0, 0, out, out);
         state.images[pendingKey] = canvas.toDataURL('image/jpeg', 0.92);
         pendingKey = null;
         render();
