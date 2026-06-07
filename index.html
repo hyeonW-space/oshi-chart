@@ -51,6 +51,7 @@
     border-radius:8px;
     outline:none;
     border-bottom:4px solid var(--accent);
+    margin-bottom:18px;
   }
   .brand:focus{background:#fafafa;}
   .brand:empty::before{content:attr(data-ph);color:var(--ink-soft);opacity:.5;}
@@ -102,6 +103,7 @@
     padding:30px 34px 36px;
     box-shadow:8px 8px 0 rgba(17,17,17,.12);
     display:inline-block;
+    text-align:center;
   }
   .purpose{
     font-family:'Gothic A1',sans-serif;
@@ -212,7 +214,7 @@
 
   /* Exporting state: hide all controls + placeholders */
   body.exporting .ctrl{display:none !important;}
-  body.exporting .label-edit:empty::before{content:'';}
+  body.exporting [contenteditable]:empty::before{content:'';}
   body.exporting .cell.empty{background:#fff;border-style:solid;}
   body.exporting .cell .plus{opacity:.3;}
 
@@ -221,7 +223,6 @@
 </head>
 <body>
   <div class="topbar">
-    <div class="brand" id="brand" contenteditable="true" data-ph="사이트 이름을 입력하세요"></div>
     <div class="brand-sub">본인의 취향을 정리하거나 지인과 취향을 비교하는 용도로 사용하세요 ^-^</div>
   </div>
 
@@ -233,14 +234,15 @@
 
   <div class="board-scroll">
     <div id="board">
+      <div class="brand" id="brand" contenteditable="true" data-ph="제목을 입력하세요"></div>
       <div class="purpose" id="purpose" contenteditable="true" data-ph="목적을 입력하세요 (예: 지인과 최애 비교)"></div>
       <div class="grid" id="grid"></div>
     </div>
   </div>
 
   <p class="hint">
-    칸을 클릭해서 이미지를 첨부하세요. 정사각형이 아닌 이미지를 삽입하면 가은데를 기준으로 잘립니다.<br>
-    유저명, 주제 등은 직접 눌러 수정할 수 있습니다.<br>
+    칸을 클릭해서 이미지를 첨부하세요. 정사각형이 아닌 이미지를 삽입하면 가운데를 기준으로 잘립니다.<br>
+    제목, 유저명, 주제를 수정할 수 있습니다.<br>
     저장 버튼을 누르면 통합본 png 이미지가 저장됩니다.<br>
     해당 사이트의 데이터는 서버에 저장되지 않습니다.
   </p>
