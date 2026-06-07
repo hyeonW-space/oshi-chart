@@ -51,7 +51,7 @@
     border-radius:8px;
     outline:none;
     border-bottom:4px solid var(--accent);
-    margin-bottom:10px;
+    margin-bottom:40px;
   }
   .brand:focus{background:#fafafa;}
   .brand:empty::before{content:attr(data-ph);color:var(--ink-soft);opacity:.5;}
@@ -235,7 +235,6 @@
   <div class="board-scroll">
     <div id="board">
       <div class="brand" id="brand" contenteditable="true" data-ph="제목을 입력하세요"></div>
-      <div class="purpose" id="purpose" contenteditable="true" data-ph="목적을 입력하세요 (예: 지인과 최애 비교)"></div>
       <div class="grid" id="grid"></div>
     </div>
   </div>
@@ -255,7 +254,6 @@
 
   const state = {
     brand: '정리표 만들기',
-    purpose: '',
     titles: [ {id:uid(), text:'주제1'}, {id:uid(), text:'주제2'}, {id:uid(), text:'주제3'} ],
     users:  [ {id:uid(), text:'유저1'}, {id:uid(), text:'유저2'} ],
     images: {} // `${userId}:${titleId}` -> dataURL
@@ -274,9 +272,7 @@
   });
 
   // --- purpose ---
-  const purposeEl = document.getElementById('purpose');
-  purposeEl.textContent = state.purpose;
-  purposeEl.addEventListener('input', () => { state.purpose = purposeEl.textContent; });
+  // (목적 입력 칸 제거됨)
 
   function render(){
     const cols = state.titles.length;
@@ -417,7 +413,7 @@
         useCORS: true
       });
       const link = document.createElement('a');
-      const name = (state.purpose || state.brand || '정리표').trim().replace(/[\\/:*?"<>|]/g,'_');
+      const name = (state.brand || '정리표').trim().replace(/[\\/:*?"<>|]/g,'_');
       link.download = name + '.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
