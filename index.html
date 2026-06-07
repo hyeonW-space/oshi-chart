@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>정리표 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --paper:#ffffff;
+    --ink:#111111;
+    --ink-soft:#777777;
+    --accent:#e2231a;
+    --accent-dark:#b81910;
+    --line:#111111;
+    --empty:#f4f4f4;
+    --empty-2:#e8e8e8;
+    --cell:150px;
+    --label:96px;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Gothic A1',sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    min-height:100vh;
+    padding:40px 24px 80px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .topbar{
+    width:100%;
+    max-width:920px;
+    text-align:center;
+    margin-bottom:28px;
+  }
+  .brand{
+    font-family:'Gothic A1',sans-serif;
+    font-weight:900;
+    font-size:clamp(26px,5vw,42px);
+    color:var(--ink);
+    letter-spacing:-1px;
+    line-height:1.2;
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:8px;
+    outline:none;
+    border-bottom:4px solid var(--accent);
+  }
+  .brand:focus{background:#fafafa;}
+  .brand:empty::before{content:attr(data-ph);color:var(--ink-soft);opacity:.5;}
+  .brand-sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin-top:12px;
+  }
+
+  /* Toolbar (excluded from export) */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:30px;
+  }
+  .btn{
+    font-family:'Gothic A1',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    border:2px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    padding:10px 18px;
+    border-radius:6px;
+    cursor:pointer;
+    box-shadow:3px 3px 0 var(--ink);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink);}
+  .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink);}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent-dark);box-shadow:3px 3px 0 var(--accent-dark);}
+  .btn-primary:hover{box-shadow:2px 2px 0 var(--accent-dark);}
+  .btn-primary:active{box-shadow:0 0 0 var(--accent-dark);}
+
+  .board-scroll{
+    width:100%;
+    overflow-x:auto;
+    display:flex;
+    justify-content:center;
+    padding:6px;
+  }
+  /* Export target */
+  #board{
+    background:var(--paper);
+    border:3px solid var(--ink);
+    border-radius:var(--radius);
+    padding:30px 34px 36px;
+    box-shadow:8px 8px 0 rgba(17,17,17,.12);
+    display:inline-block;
+  }
+  .purpose{
+    font-family:'Gothic A1',sans-serif;
+    font-weight:900;
+    font-size:30px;
+    text-align:center;
+    color:var(--ink);
+    margin-bottom:24px;
+    padding:6px 10px;
+    min-width:200px;
+    border-radius:6px;
+    outline:none;
+  }
+  .purpose:focus{background:#fafafa;box-shadow:inset 0 0 0 2px var(--accent);}
+
+  .grid{
+    display:grid;
+    gap:12px;
+    align-items:stretch;
+  }
+  .corner{width:var(--label);}
+
+  .col-head{
+    position:relative;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .row-head{
+    width:var(--label);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .label-edit{
+    font-family:'Gothic A1',sans-serif;
+    font-weight:700;
+    font-size:19px;
+    outline:none;
+    text-align:center;
+    padding:4px 8px;
+    border-radius:5px;
+    min-width:40px;
+    color:var(--ink);
+  }
+  .label-edit:focus{background:#fafafa;box-shadow:inset 0 0 0 2px var(--accent);}
+  .label-edit:empty::before{content:attr(data-ph);color:var(--ink-soft);opacity:.5;}
+  .row-head .label-edit{font-size:24px;font-weight:900;}
+
+  /* Image cell */
+  .cell{
+    width:var(--cell);
+    height:var(--cell);
+    border:3px solid var(--ink);
+    border-radius:8px;
+    background:#fff;
+    position:relative;
+    cursor:pointer;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform .1s ease;
+  }
+  .cell:hover{transform:scale(1.015);}
+  .cell.empty{
+    border-style:dashed;
+    background:repeating-linear-gradient(45deg,var(--empty),var(--empty) 10px,var(--empty-2) 10px,var(--empty-2) 20px);
+  }
+  .cell .plus{
+    text-align:center;
+    color:var(--ink-soft);
+    pointer-events:none;
+  }
+  .cell .plus .big{font-weight:900;font-size:30px;display:block;line-height:1;}
+  .cell .plus .txt{font-size:13px;}
+  .cell img{width:100%;height:100%;object-fit:cover;display:block;}
+
+  /* remove buttons (controls, excluded from export) */
+  .x{
+    position:absolute;
+    top:-9px;right:-9px;
+    width:24px;height:24px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    border:2px solid #fff;
+    font-size:14px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 4px rgba(0,0,0,.25);
+    z-index:5;
+  }
+  .x:hover{background:var(--accent-dark);}
+  .cell .x{opacity:0;transition:opacity .15s;}
+  .cell:hover .x{opacity:1;}
+
+  .hint{
+    color:var(--ink-soft);
+    font-size:13px;
+    margin-top:26px;
+    text-align:center;
+    max-width:620px;
+    line-height:1.7;
+  }
+
+  /* Exporting state: hide all controls + placeholders */
+  body.exporting .ctrl{display:none !important;}
+  body.exporting .label-edit:empty::before{content:'';}
+  body.exporting .cell.empty{background:#fff;border-style:solid;}
+  body.exporting .cell .plus{opacity:.3;}
+
+  input[type=file]{display:none;}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" id="brand" contenteditable="true" data-ph="사이트 이름을 입력하세요"></div>
+    <div class="brand-sub">본인의 취향을 정리하거나 지인과 취향을 비교하는 용도로 사용하세요 ^-^</div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="addUser">＋ 유저 추가</button>
+    <button class="btn" id="addTitle">＋ 주제 추가</button>
+    <button class="btn btn-primary" id="exportBtn">이미지로 저장</button>
+  </div>
+
+  <div class="board-scroll">
+    <div id="board">
+      <div class="purpose" id="purpose" contenteditable="true" data-ph="목적을 입력하세요 (예: 지인과 최애 비교)"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <p class="hint">
+    칸을 클릭해서 이미지를 첨부하세요.<br>
+    제목, 유저명, 주제는 직접 눌러 수정할 수 있습니다.<br>
+    저장 버튼을 누르면 png 이미지가 저장됩니다.<br>
+    해당 사이트의 데이터는 서버에 저장되지 않습니다.
+  </p>
+
+  <input type="file" id="fileInput" accept="image/*">
+
+<script>
+  let nextId = 1;
+  const uid = () => 'k' + (nextId++);
+
+  const state = {
+    brand: '정리표 만들기',
+    purpose: '',
+    titles: [ {id:uid(), text:'주제1'}, {id:uid(), text:'주제2'}, {id:uid(), text:'주제3'} ],
+    users:  [ {id:uid(), text:'유저1'}, {id:uid(), text:'유저2'} ],
+    images: {} // `${userId}:${titleId}` -> dataURL
+  };
+
+  const grid = document.getElementById('grid');
+  const fileInput = document.getElementById('fileInput');
+  let pendingKey = null;
+
+  // --- brand (site name, editable) ---
+  const brandEl = document.getElementById('brand');
+  brandEl.textContent = state.brand;
+  brandEl.addEventListener('input', () => {
+    state.brand = brandEl.textContent;
+    document.title = state.brand || '정리표 만들기';
+  });
+
+  // --- purpose ---
+  const purposeEl = document.getElementById('purpose');
+  purposeEl.textContent = state.purpose;
+  purposeEl.addEventListener('input', () => { state.purpose = purposeEl.textContent; });
+
+  function render(){
+    const cols = state.titles.length;
+    grid.style.gridTemplateColumns = `var(--label) repeat(${cols}, var(--cell))`;
+    grid.innerHTML = '';
+
+    const corner = document.createElement('div');
+    corner.className = 'corner';
+    grid.appendChild(corner);
+
+    state.titles.forEach(t => {
+      const head = document.createElement('div');
+      head.className = 'col-head';
+      const edit = document.createElement('div');
+      edit.className = 'label-edit';
+      edit.contentEditable = 'true';
+      edit.dataset.ph = '주제';
+      edit.textContent = t.text;
+      edit.addEventListener('input', () => { t.text = edit.textContent; });
+      head.appendChild(edit);
+      if (state.titles.length > 1){
+        const x = mkX('이 제목 삭제', () => {
+          state.titles = state.titles.filter(o => o.id !== t.id);
+          for (const k in state.images){ if (k.endsWith(':'+t.id)) delete state.images[k]; }
+          render();
+        });
+        head.appendChild(x);
+      }
+      grid.appendChild(head);
+    });
+
+    state.users.forEach(u => {
+      const rh = document.createElement('div');
+      rh.className = 'row-head';
+      const edit = document.createElement('div');
+      edit.className = 'label-edit';
+      edit.contentEditable = 'true';
+      edit.dataset.ph = '유저';
+      edit.textContent = u.text;
+      edit.addEventListener('input', () => { u.text = edit.textContent; });
+      rh.appendChild(edit);
+      if (state.users.length > 1){
+        const x = mkX('이 유저 삭제', () => {
+          state.users = state.users.filter(o => o.id !== u.id);
+          for (const k in state.images){ if (k.startsWith(u.id+':')) delete state.images[k]; }
+          render();
+        });
+        rh.appendChild(x);
+      }
+      grid.appendChild(rh);
+
+      state.titles.forEach(t => {
+        const key = u.id + ':' + t.id;
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const img = state.images[key];
+        if (img){
+          const im = document.createElement('img');
+          im.src = img;
+          cell.appendChild(im);
+          const x = mkX('이미지 삭제', (e) => {
+            e.stopPropagation();
+            delete state.images[key];
+            render();
+          });
+          cell.appendChild(x);
+        } else {
+          cell.classList.add('empty');
+          const plus = document.createElement('div');
+          plus.className = 'plus';
+          plus.innerHTML = '<span class="big">＋</span><span class="txt">이미지 추가</span>';
+          cell.appendChild(plus);
+        }
+        cell.addEventListener('click', () => {
+          pendingKey = key;
+          fileInput.value = '';
+          fileInput.click();
+        });
+        grid.appendChild(cell);
+      });
+    });
+  }
+
+  function mkX(title, handler){
+    const x = document.createElement('button');
+    x.className = 'x ctrl';
+    x.title = title;
+    x.textContent = '×';
+    x.addEventListener('click', handler);
+    return x;
+  }
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file || !pendingKey) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const tmp = new Image();
+      tmp.onload = () => {
+        const max = 700;
+        let {width, height} = tmp;
+        if (width > max || height > max){
+          const r = Math.min(max/width, max/height);
+          width = Math.round(width*r);
+          height = Math.round(height*r);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(tmp, 0, 0, width, height);
+        state.images[pendingKey] = canvas.toDataURL('image/jpeg', 0.9);
+        pendingKey = null;
+        render();
+      };
+      tmp.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('addUser').addEventListener('click', () => {
+    state.users.push({id:uid(), text:'유저'+(state.users.length+1)});
+    render();
+  });
+  document.getElementById('addTitle').addEventListener('click', () => {
+    state.titles.push({id:uid(), text:'주제'+(state.titles.length+1)});
+    render();
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', async () => {
+    const board = document.getElementById('board');
+    document.body.classList.add('exporting');
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(board, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true
+      });
+      const link = document.createElement('a');
+      const name = (state.purpose || state.brand || '정리표').trim().replace(/[\\/:*?"<>|]/g,'_');
+      link.download = name + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch(err){
+      alert('이미지 저장 중 문제가 발생했어요: ' + err.message);
+    } finally {
+      document.body.classList.remove('exporting');
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
